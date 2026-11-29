@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SpeedCubeTimerAPI.Domain/SpeedCubeTimerAPI.Domain.csproj" />
+  <Project Path="SpeedCubeTimerAPI/SpeedCubeTimerAPI.csproj" />
+</Solution>
