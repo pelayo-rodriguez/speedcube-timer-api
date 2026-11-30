@@ -11,6 +11,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Using Include="Xunit"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\SpeedCubeTimerAPI.Domain\SpeedCubeTimerAPI.Domain.csproj"/>
     </ItemGroup>
 
