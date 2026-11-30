@@ -1,4 +1,3 @@
-using Microsoft.VisualBasic.CompilerServices;
 using SpeedCubeTimerAPI.Domain.Exceptions;
 using SpeedCubeTimerAPI.Domain.ValueObjects;
 
@@ -48,5 +47,36 @@ public sealed class ValidationTests
         Assert.Throws<InvalidCubeException>(() => TextRules.Require(twoUnits, "name", 1, 1, Invalid));
     }
     
+    #endregion
+    
+    #region Colors
+
+    [Theory]
+    [InlineData("FFFFFF")]
+    [InlineData("#FFF")]
+    [InlineData("#GGGGGG")]
+    [InlineData("#AABBCC\n")]
+    public void Base_color_that_is_not_RRGGBB_is_INVALID_COLOR(string? color)
+    {
+        var ex = Assert.Throws<InvalidColorException>(() => CubeBaseColor.Create(color));
+        Assert.Equal(("INVALID_COLOR", "baseColor"), (ex.ErrorCode, ex.Field));
+    }
+
+    [Fact]
+    public void Color_scheme_of_1_to_12_colors_and_value_equality()
+    {
+        string[] faces = ["#FFFFFF", "#FFD500", "#009B48", "#0046AD", "#B71234", "#FF5800"];
+        Assert.Equal(CubeColorScheme.Create(faces), CubeColorScheme.Create([.. faces]));
+        Assert.NotEqual(CubeColorScheme.Create(faces), CubeColorScheme.Create([.. faces.Reverse()]));
+        
+        Assert.Equal("colorScheme", Assert.Throws<InvalidColorException>(() => CubeColorScheme.Create([])).Field);
+        Assert.Throws<InvalidColorException>(() => CubeColorScheme.Create(Enumerable.Repeat("#FFFFFF", 13).ToList()));
+        Assert.Throws<InvalidColorException>(() => CubeColorScheme.Create(["#FFFFFF", "red"]));
+    }
+    
+    [Theory]
+    [InlineData("#FFFFFF")]
+    [InlineData("#ffd500")]
+    public void Valid_base_color(string color) => Assert.Equal(color, CubeBaseColor.Create(color).Color);
     #endregion
 }
