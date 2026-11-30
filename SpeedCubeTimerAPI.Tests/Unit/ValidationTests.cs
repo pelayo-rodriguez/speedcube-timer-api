@@ -1,3 +1,5 @@
+using SpeedCubeTimerAPI.Domain.Entities;
+using SpeedCubeTimerAPI.Domain.Enums;
 using SpeedCubeTimerAPI.Domain.Exceptions;
 using SpeedCubeTimerAPI.Domain.ValueObjects;
 
@@ -6,6 +8,11 @@ namespace SpeedCubeTimerAPI.Tests.Unit;
 public sealed class ValidationTests
 {
     private static InvalidCubeException Invalid(string message, string field) => new(message, field);
+    private static readonly DateTimeOffset T0 = new(2026, 11, 30, 10, 0, 0, TimeSpan.Zero);
+    private static CubeContent Content(
+        string? name = "Moyu Weilong", 
+        CubeType cubeType = CubeType.ThreeByThree,
+        string? customType = null) => new(name, cubeType, customType, false, false, null, null);
     
     // TextRules
     #region TextRules
@@ -78,5 +85,47 @@ public sealed class ValidationTests
     [InlineData("#FFFFFF")]
     [InlineData("#ffd500")]
     public void Valid_base_color(string color) => Assert.Equal(color, CubeBaseColor.Create(color).Color);
+    #endregion
+    
+    #region Cube
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData("R\u0000U")]
+    public void Missing_empty_or_nul_cube_name_is_INVALID_CUBE(string? name)
+    {
+        var ex = Assert.Throws<InvalidCubeException>(() => Cube.Create(Content(name), T0));
+        Assert.Equal(("INVALID_CUBE", "name"), (ex.ErrorCode, ex.Field));
+    }
+
+    [Fact]
+    public void Cube_name_of_100_is_valid_and_101_is_not()
+    {
+        Assert.Equal(100, Cube.Create(Content(new string('a', 100)), T0).Name.Length);
+        Assert.Throws<InvalidCubeException>(() => Cube.Create(Content(new string('a', 101)), T0));
+    }
+
+    [Fact]
+    public void Invalid_cube_edit_changes_nothing()
+    {
+        var cube = Cube.Create(Content(), T0);
+
+        Assert.Throws<InvalidCubeException>(() => cube.UpdateContent(Content("")));
+        Assert.Equal("Moyu Weilong", cube.Name);
+    }
+
+    [Fact]
+    public void CustomType_only_with_type_other()
+    {
+        Assert.Equal("Mirror", Cube.Create(Content(cubeType: CubeType.Other, customType: "Mirror"), T0).CustomType);
+
+        var ex = Assert.Throws<InvalidCubeException>(() => Cube.Create(Content(customType: "Mirror"), T0));
+        Assert.Equal("customType", ex.Field);
+        
+        Assert.Throws<InvalidCubeException>(() => Cube.Create(Content(cubeType: CubeType.Other, customType: " "), T0));
+        Assert.Throws<InvalidCubeException>(() => Cube.Create(Content(cubeType: CubeType.Other, customType: new string('a', 51)), T0));
+    }
     #endregion
 }
