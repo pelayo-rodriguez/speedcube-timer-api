@@ -9,6 +9,11 @@ public sealed class ValidationTests
 {
     private static InvalidCubeException Invalid(string message, string field) => new(message, field);
     private static readonly DateTimeOffset T0 = new(2026, 11, 30, 10, 0, 0, TimeSpan.Zero);
+
+    private static Time NewTime(string? comment = null, string? scramble = null)
+        => Time.Create(Guid.NewGuid(), Guid.NewGuid(),
+            new NewTime(9000, Penalty.None, Penalty.None, ScrambleMovements: scramble, Comment: comment), T0);
+    
     private static CubeContent Content(
         string? name = "Moyu Weilong", 
         CubeType cubeType = CubeType.ThreeByThree,
@@ -157,5 +162,40 @@ public sealed class ValidationTests
         Assert.Equal(100, session.Name!.Length);
     }
 
+    #endregion
+    
+    #region Time
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("PB\u0000")]
+    public void Empty_or_nul_comment_is_INVALID_TIME(string comment)
+    {
+        var ex = Assert.Throws<InvalidTimeException>(() => NewTime(comment));
+        Assert.Equal(("INVALID_TIME", "comment"), (ex.ErrorCode, ex.Field));
+    }
+
+    [Fact]
+    public void Comment_up_to_MaxCommentLength_and_null_removes_it()
+    {
+        var time = NewTime(new string('a', Time.MaxCommentLength));
+
+        Assert.Throws<InvalidTimeException>(() => time.ChangeComment(new string('a', Time.MaxCommentLength + 1)));
+        Assert.Equal(Time.MaxCommentLength, time.Comment!.Length);
+        
+        time.ChangeComment(null);
+        Assert.Null(time.Comment);
+    }
+    
+    [Fact]
+    public void Scramble_up_to_5000_with_newlines()
+    {
+        var scramble = string.Join('\n', Enumerable.Repeat("R U R' U'", 500));
+        Assert.Equal(scramble, NewTime(scramble: scramble).Scramble!.Movements);
+        Assert.Null(NewTime().Scramble);
+
+        var ex = Assert.Throws<InvalidTimeException>(() => NewTime(scramble: new string('R', Scramble.MaxLength + 1)));
+        Assert.Equal("scrambleMovements", ex.Field);
+    }
     #endregion
 }
