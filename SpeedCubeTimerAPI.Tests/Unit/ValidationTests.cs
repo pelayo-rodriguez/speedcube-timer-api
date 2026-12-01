@@ -128,4 +128,34 @@ public sealed class ValidationTests
         Assert.Throws<InvalidCubeException>(() => Cube.Create(Content(cubeType: CubeType.Other, customType: new string('a', 51)), T0));
     }
     #endregion
+    
+    #region Session
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(" ")]
+    [InlineData("3x3 session")]
+    public void Null_or_blank_session_name_is_valid(string? name)
+        => Assert.Equal(name, Session.Create(Guid.NewGuid(), name, null, CubeType.ThreeByThree, T0).Name);
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("a\u0000")]
+    public void Empty_or_nul_session_name_is_INVALID_SESSION(string name)
+    {
+        var ex = Assert.Throws<InvalidSessionException>(() => Session.Create(Guid.NewGuid(), name, null, CubeType.ThreeByThree,T0));
+        Assert.Equal(("INVALID_SESSION", "name"), (ex.ErrorCode, ex.Field));
+    }
+    
+    [Fact]
+    public void Session_name_over_100_is_INVALID_SESSION()
+    {
+        var session = Session.Create(Guid.NewGuid(), new string('a', 100), null, CubeType.ThreeByThree, T0);
+        
+        Assert.Throws<InvalidSessionException>(() => session.UpdateData(new SessionData(true, new string('a', 101), false, null), CubeType.ThreeByThree));
+        
+        Assert.Equal(100, session.Name!.Length);
+    }
+
+    #endregion
 }
