@@ -1,0 +1,54 @@
+using SpeedCubeTimerAPI.Contracts.Cube;
+using SpeedCubeTimerAPI.Contracts.Enum;
+using SpeedCubeTimerAPI.Domain.Entities;
+using SpeedCubeTimerAPI.Domain.Enums;
+using SpeedCubeTimerAPI.Domain.Exceptions;
+using SpeedCubeTimerAPI.Domain.ValueObjects;
+
+namespace SpeedCubeTimerAPI.Service.Mappings;
+
+internal static class DtoMapping
+{
+    extension(CubeTypeDto? dto)
+    {
+        public CubeType ToCubeType() => dto switch
+        {
+            CubeTypeDto.TwoByTwo => CubeType.TwoByTwo,
+            CubeTypeDto.ThreeByThree => CubeType.ThreeByThree,
+            CubeTypeDto.FourByFour => CubeType.FourByFour,
+            CubeTypeDto.FiveByFive => CubeType.FiveByFive,
+            CubeTypeDto.SixBySix => CubeType.SixBySix,
+            CubeTypeDto.SevenBySeven => CubeType.SevenBySeven,
+            CubeTypeDto.Pyraminx => CubeType.Pyraminx,
+            CubeTypeDto.Megaminx => CubeType.Megaminx,
+            CubeTypeDto.Clock => CubeType.Clock,
+            CubeTypeDto.SquareOne => CubeType.SquareOne,
+            CubeTypeDto.Other => CubeType.Other,
+            CubeTypeDto.Skewb => CubeType.Skewb,
+            null => throw new InvalidCubeException("Cube type is required", ErrorFields.CubeType),
+            _ => throw new InvalidCubeException("Invalid cube type", ErrorFields.CubeType)
+        };
+    }
+
+    extension(IReadOnlyList<string>? faces)
+    {
+        public CubeColorScheme? ToColorScheme() => faces is null ? null : CubeColorScheme.Create(faces);
+    }
+
+    extension(string? color)
+    {
+        public CubeBaseColor? ToBaseColor() => color is null ? null : CubeBaseColor.Create(color);
+    }
+
+    extension(CubeUpdateRequest data)
+    {
+        public CubeContent Merge(CubeContent current) => new(
+            data.Name.Or(current.Name),
+            data.CubeType.IsPresent ? data.CubeType.Value.ToCubeType() : current.CubeType,
+            data.CustomType.Or(current.CustomType),
+            data.IsStickerless.Or(current.IsStickerless),
+            data.IsMini.Or(current.IsMini),
+            data.ColorScheme.IsPresent ? data.ColorScheme.Value.ToColorScheme() : current.ColorScheme,
+            data.BaseColor.IsPresent ? data.BaseColor.Value.ToBaseColor() : current.BaseColor);
+    }
+}
