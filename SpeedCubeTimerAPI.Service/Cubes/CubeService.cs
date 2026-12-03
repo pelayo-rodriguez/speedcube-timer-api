@@ -5,11 +5,8 @@ using SpeedCubeTimerAPI.Service.Mappings;
 
 namespace SpeedCubeTimerAPI.Service.Cubes;
 
-public sealed class CubeService(ICubeRepository cubeRepository, ISessionRepository sessionRepository, TimeProvider? clock = null)
+public sealed class CubeService(ICubeRepository cubeRepository, ISessionRepository sessionRepository, TimeProvider clock)
 {
-    // Server time for the createdAt field
-    private readonly TimeProvider _clock = clock ?? TimeProvider.System;
-
     /// <summary>
     /// Creates a new cube
     /// </summary>
@@ -19,7 +16,7 @@ public sealed class CubeService(ICubeRepository cubeRepository, ISessionReposito
             request.IsStickerless, request.IsMini, request.ColorScheme.ToColorScheme(),
             request.BaseColor.ToBaseColor());
         
-        return await cubeRepository.SaveAsync(Cube.Create(content, _clock.GetUtcNow()), ct);
+        return await cubeRepository.SaveAsync(Cube.Create(content, clock.GetUtcNow()), ct);
     }
 
     /// <summary>
