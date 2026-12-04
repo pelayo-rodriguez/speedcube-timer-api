@@ -16,7 +16,7 @@ public sealed class TimeConfiguration : IEntityTypeConfiguration<Time>
         builder.Property(x => x.InspectionPenalty).HasConversion<string>().HasMaxLength(10).IsRequired();
         builder.Property(x => x.Comment).HasMaxLength(Time.MaxCommentLength);
 
-        // Use the domain rules!
+        // Max length comes from the domain rules
         builder.Property(x => x.Solution).HasMaxLength(WcaResultRules.MaxSolutionLength);
 
         builder.ComplexProperty(x => x.Scramble, scramble =>

@@ -17,7 +17,7 @@ public sealed class EfCubeRepository(AppDbContext db) : ICubeRepository
     
     public Task<Cube> SaveAsync(Cube cube, CancellationToken ct) => db.SaveTrackedAsync(cube, ct);
 
-    // The sessions and the times are removes in cascade by the database itself
+    // The sessions and the times are removed in cascade by the database itself
     public async Task DeleteAsync(Cube cube, CancellationToken ct)
     {
         db.Cubes.Remove(cube);

@@ -5,7 +5,7 @@ using SpeedCubeTimerAPI.Repository.Persistence;
 
 namespace SpeedCubeTimerAPI.Repository.Repositories;
 
-public class EfTimeRepository(AppDbContext db) : ITimeRepository
+public sealed class EfTimeRepository(AppDbContext db) : ITimeRepository
 {
     public Task<Time?> FindByIdAsync(Guid id, CancellationToken ct) => db.Times.FirstOrDefaultAsync(x => x.Id == id, ct);
     
