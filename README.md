@@ -17,11 +17,11 @@ Work in progress. Done so far:
 - Penalties (+2 and DNF). A DNF given during inspection locks the penalty.
 - WCA rules for fewest moves solutions, multi blind results and extra penalty seconds.
 - Repository interfaces.
-- Unit tests for all of the above.
+- Services and request/response contracts, with an `Optional<T>` type so PATCH can tell if a field is missing or if it is an explicit null.
+- Unit tests for the domain and the JSON contracts.
 
 Next:
 
-- Services and request/response contracts.
 - Persistence with EF Core and PostgreSQL.
 - Minimal API endpoints, error handling and OpenAPI.
 - Integration tests with Testcontainers, Dockerfile and docker compose.
@@ -30,6 +30,8 @@ Next:
 
 - `SpeedCubeTimerAPI.Domain`: entities, value objects, domain exceptions and repository interfaces. No dependencies.
 - `SpeedCubeTimerAPI`: the ASP.NET Core host.
+- `SpeedCubeTimerAPI.Contracts`: request and response DTOs and `Optional<T>` for partial updates.
+- `SpeedCubeTimerAPI.Service`: application services that load from the repositories, call the domain and save.
 - `SpeedCubeTimerAPI.Tests`: xUnit v3 tests.
 
 ## Running the tests
