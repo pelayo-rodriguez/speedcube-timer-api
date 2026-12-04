@@ -1,6 +1,7 @@
 using SpeedCubeTimerAPI.Contracts.Cube;
 using SpeedCubeTimerAPI.Contracts.Enum;
 using SpeedCubeTimerAPI.Contracts.Session;
+using SpeedCubeTimerAPI.Contracts.Time;
 using SpeedCubeTimerAPI.Domain.Entities;
 using SpeedCubeTimerAPI.Domain.Enums;
 using SpeedCubeTimerAPI.Domain.Exceptions;
@@ -28,6 +29,18 @@ internal static class DtoMapping
             CubeTypeDto.Skewb => CubeType.Skewb,
             null => throw new InvalidCubeException("Cube type is required", ErrorFields.CubeType),
             _ => throw new InvalidCubeException("Invalid cube type", ErrorFields.CubeType)
+        };
+    }
+
+    extension(PenaltyDto? dto)
+    {
+        public Penalty ToPenalty(string field = ErrorFields.Penalty) => dto switch
+        {
+            PenaltyDto.None => Penalty.None,
+            PenaltyDto.Dnf => Penalty.Dnf,
+            PenaltyDto.PlusTwo => Penalty.PlusTwo,
+            null => throw new InvalidTimeException($"{field} is required", field),
+            _ => throw new InvalidTimeException($"Invalid {field}", field)
         };
     }
 
@@ -71,5 +84,26 @@ internal static class DtoMapping
         public SessionData ToSessionData()
             => new(request.Name.IsPresent, request.Name.Or(null), request.Event.IsPresent,
                 request.Event.Or(null).ToSessionEvent());
+    }
+
+    extension(ResultUpdateRequest request)
+    {
+        // multiSolved and multiAttempted go together, if only one is sent, 400 INVALID_TIME
+        public ResultEdit ToResultEdit()
+        {
+            if (request.MultiSolved.IsPresent != request.MultiAttempted.IsPresent)
+                throw new InvalidTimeException("multiSolved and multiAttempted must go together",
+                    request.MultiSolved.IsPresent ? ErrorFields.MultiAttempted : ErrorFields.MultiSolved,
+                    ErrorReasons.MultiBlind);
+
+            return new ResultEdit(request.Solution.IsPresent, request.Solution.Or(null),
+                request.MultiSolved.IsPresent, request.MultiSolved.Or(null), request.MultiAttempted.Or(null));
+        }
+    }
+
+    extension(PenaltyUpdateRequest request)
+    {
+        public PenaltySecondsEdit ToPenaltySecondsEdit()
+            => new(request.PenaltySeconds.IsPresent, request.PenaltySeconds.Or(null));
     }
 }
