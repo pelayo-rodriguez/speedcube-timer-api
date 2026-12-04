@@ -1,5 +1,6 @@
 using SpeedCubeTimerAPI.Contracts.Cube;
 using SpeedCubeTimerAPI.Contracts.Enum;
+using SpeedCubeTimerAPI.Contracts.Session;
 using SpeedCubeTimerAPI.Domain.Entities;
 using SpeedCubeTimerAPI.Domain.Enums;
 using SpeedCubeTimerAPI.Domain.Exceptions;
@@ -30,6 +31,19 @@ internal static class DtoMapping
         };
     }
 
+    extension(SessionEventDto? dto)
+    {
+        public SessionEvent? ToSessionEvent() => dto switch
+        {
+            null => null,
+            SessionEventDto.OneHanded => SessionEvent.OneHanded,
+            SessionEventDto.Blindfolded => SessionEvent.Blindfolded,
+            SessionEventDto.MultiBlind => SessionEvent.MultiBlind,
+            SessionEventDto.FewestMoves => SessionEvent.FewestMoves,
+            _ => throw new InvalidSessionException("Unknown session event", ErrorFields.Event)
+        };
+    }
+
     extension(IReadOnlyList<string>? faces)
     {
         public CubeColorScheme? ToColorScheme() => faces is null ? null : CubeColorScheme.Create(faces);
@@ -50,5 +64,12 @@ internal static class DtoMapping
             data.IsMini.Or(current.IsMini),
             data.ColorScheme.IsPresent ? data.ColorScheme.Value.ToColorScheme() : current.ColorScheme,
             data.BaseColor.IsPresent ? data.BaseColor.Value.ToBaseColor() : current.BaseColor);
+    }
+
+    extension(SessionUpdateRequest request)
+    {
+        public SessionData ToSessionData()
+            => new(request.Name.IsPresent, request.Name.Or(null), request.Event.IsPresent,
+                request.Event.Or(null).ToSessionEvent());
     }
 }

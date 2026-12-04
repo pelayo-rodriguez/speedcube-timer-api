@@ -24,7 +24,7 @@ public sealed class CubeService(ICubeRepository cubeRepository, ISessionReposito
     /// </summary>
     public async Task<Cube> UpdateAsync(Guid id, CubeUpdateRequest request, CancellationToken ct)
     {
-        var cube = await cubeRepository.OrThrowAsync(id, ct);
+        var cube = await cubeRepository.GetByIdOrThrowAsync(id, ct);
         
         var typeBefore = cube.CubeType;
         cube.UpdateContent(request.Merge(cube.Content));
@@ -45,6 +45,6 @@ public sealed class CubeService(ICubeRepository cubeRepository, ISessionReposito
     }
     
     public Task<IReadOnlyList<Cube>> ListAsync(CancellationToken ct) => cubeRepository.ListAsync(ct);
-    public Task<Cube> GetAsync(Guid id, CancellationToken ct) => cubeRepository.OrThrowAsync(id, ct);
-    public async Task DeleteAsync(Guid id, CancellationToken ct) => await cubeRepository.DeleteAsync(await cubeRepository.OrThrowAsync(id, ct), ct);
+    public Task<Cube> GetAsync(Guid id, CancellationToken ct) => cubeRepository.GetByIdOrThrowAsync(id, ct);
+    public async Task DeleteAsync(Guid id, CancellationToken ct) => await cubeRepository.DeleteAsync(await cubeRepository.GetByIdOrThrowAsync(id, ct), ct);
 }
