@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="SpeedCubeTimerAPI.Contracts/SpeedCubeTimerAPI.Contracts.csproj" />
   <Project Path="SpeedCubeTimerAPI.Domain/SpeedCubeTimerAPI.Domain.csproj" />
+  <Project Path="SpeedCubeTimerAPI.Repository/SpeedCubeTimerAPI.Repository.csproj" />
   <Project Path="SpeedCubeTimerAPI.Service/SpeedCubeTimerAPI.Service.csproj" />
   <Project Path="SpeedCubeTimerAPI.Tests/SpeedCubeTimerAPI.Tests.csproj" />
   <Project Path="SpeedCubeTimerAPI/SpeedCubeTimerAPI.csproj" />
