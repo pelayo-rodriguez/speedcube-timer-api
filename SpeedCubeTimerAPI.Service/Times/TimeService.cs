@@ -6,7 +6,7 @@ using SpeedCubeTimerAPI.Service.Mappings;
 
 namespace SpeedCubeTimerAPI.Service.Times;
 
-public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepository timeRepository, TimeProvider clock)
+public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepository timeRepository, IUnitOfWork unitOfWork, TimeProvider clock)
 {
     public async Task<Time> CreateAsync(Guid sessionId, TimeCreateRequest request, CancellationToken ct)
     {
@@ -22,7 +22,12 @@ public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepos
             request.MultiSolved,
             request.MultiAttempted);
 
-        return await timeRepository.SaveAsync(Time.Create(session.CubeId, sessionId, data, clock.GetUtcNow()), ct);
+        var time = Time.Create(session.CubeId, sessionId, data, clock.GetUtcNow());
+        
+        timeRepository.Add(time);
+        await unitOfWork.SaveChangesAsync(ct);
+
+        return time;
     }
 
     public Task<Time> GetAsync(Guid timeId, CancellationToken ct) 
@@ -40,7 +45,8 @@ public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepos
         
         // penaltySeconds keeps its value when the field is not sent
         time.ChangePenalty(request.Penalty.ToPenalty(), request.ToPenaltySecondsEdit());
-        return await timeRepository.SaveAsync(time, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return time;
     }
 
     // Only to another session of the same cube, if the session is a session from another cube gives SESSION_NOT_FOUND
@@ -54,7 +60,8 @@ public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepos
         var session = await sessionRepository.GetOfCubeOrThrowAsync(request.SessionId.Value, time.CubeId, ct);
         
         time.ChangeSession(session.Id);
-        return await timeRepository.SaveAsync(time, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return time;
     }
 
     public async Task<Time> ChangeCommentAsync(Guid timeId, CommentUpdateRequest request, CancellationToken ct)
@@ -62,7 +69,8 @@ public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepos
         var time = await timeRepository.GetByIdOrThrowAsync(timeId, ct);
         
         time.ChangeComment(request.Comment);
-        return await timeRepository.SaveAsync(time, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return time;
     }
 
     public async Task<Time> ChangeResultAsync(Guid timeId, ResultUpdateRequest request, CancellationToken ct)
@@ -70,9 +78,13 @@ public sealed class TimeService(ISessionRepository sessionRepository, ITimeRepos
         var time = await timeRepository.GetByIdOrThrowAsync(timeId, ct);
         
         time.ChangeResult(request.ToResultEdit());
-        return await timeRepository.SaveAsync(time, ct);
+        await unitOfWork.SaveChangesAsync(ct);
+        return time;
     }
 
     public async Task DeleteAsync(Guid timeId, CancellationToken ct)
-        => await timeRepository.DeleteAsync(await timeRepository.GetByIdOrThrowAsync(timeId, ct), ct);
+    {
+        timeRepository.Remove(await timeRepository.GetByIdOrThrowAsync(timeId, ct));
+        await unitOfWork.SaveChangesAsync(ct);
+    }
 }
