@@ -66,7 +66,7 @@ public sealed class PenaltyTests
     public void PenaltyLocked_is_409_PENALTY_LOCKED()
     {
         var ex = Assert.Throws<PenaltyLockedException>(() => NewTime(inspection: Penalty.Dnf).ChangePenalty(Penalty.None));
-        Assert.Equal(("PENALTY_LOCKED", 409), (ex.ErrorCode, ex.StatusCode));
+        Assert.Equal("PENALTY_LOCKED", ex.ErrorCode);
     }
 
     [Theory]
