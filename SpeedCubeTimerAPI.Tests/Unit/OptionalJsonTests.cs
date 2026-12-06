@@ -1,20 +1,16 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
+using SpeedCubeTimerAPI.Contracts.Cube;
 using SpeedCubeTimerAPI.Contracts.Enum;
 using SpeedCubeTimerAPI.Contracts.Session;
 using SpeedCubeTimerAPI.Contracts.Time;
+using SpeedCubeTimerAPI.Infrastructure;
 
 namespace SpeedCubeTimerAPI.Tests.Unit;
 
 public sealed class OptionalJsonTests
 {
-    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
-    };
-    
-    private static T Read<T>(string json) => JsonSerializer.Deserialize<T>(json, Options)!;
-    
+    private static T Read<T>(string json) => JsonSerializer.Deserialize<T>(json, JsonDefaults.Options)!;
+
     [Fact]
     public void Missing_key_is_absent()
     {
@@ -50,5 +46,12 @@ public sealed class OptionalJsonTests
 
         Assert.False(request.Name.IsPresent);
         Assert.Equal(SessionEventDto.OneHanded, request.Event.Value);
+    }
+
+    [Fact]
+    public void Enum_as_a_number_is_rejected()
+    {
+        Assert.Throws<JsonException>(() => Read<CubeUpdateRequest>("""{"cubeType":1}"""));
+        Assert.Throws<JsonException>(() => Read<CubeCreateRequest>("""{"name":"Moyu","cubeType":1}"""));
     }
 }

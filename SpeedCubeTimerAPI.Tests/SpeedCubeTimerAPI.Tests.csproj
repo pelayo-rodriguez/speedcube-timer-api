@@ -17,6 +17,7 @@
     <ItemGroup>
         <ProjectReference Include="..\SpeedCubeTimerAPI.Contracts\SpeedCubeTimerAPI.Contracts.csproj" />
         <ProjectReference Include="..\SpeedCubeTimerAPI.Domain\SpeedCubeTimerAPI.Domain.csproj"/>
+        <ProjectReference Include="..\SpeedCubeTimerAPI\SpeedCubeTimerAPI.csproj" />
     </ItemGroup>
 
 </Project>

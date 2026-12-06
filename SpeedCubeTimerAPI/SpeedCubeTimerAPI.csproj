@@ -5,7 +5,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\SpeedCubeTimerAPI.Contracts\SpeedCubeTimerAPI.Contracts.csproj" />
         <ProjectReference Include="..\SpeedCubeTimerAPI.Domain\SpeedCubeTimerAPI.Domain.csproj" />
     </ItemGroup>
-
 </Project>
