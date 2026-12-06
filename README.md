@@ -18,12 +18,13 @@ Work in progress. Done so far:
 - WCA rules for fewest moves solutions, multi blind results and extra penalty seconds.
 - Repository interfaces.
 - Services and request/response contracts, with an `Optional<T>` type so PATCH can tell if a field is missing or if it is an explicit null.
+- Persistence with EF Core and PostgreSQL.
+- Error Handling: domain errors are mapped to HTTP statuses and every error with the same JSON format.
 - Unit tests for the domain and the JSON contracts.
 
 Next:
 
-- Persistence with EF Core and PostgreSQL.
-- Minimal API endpoints, error handling and OpenAPI.
+- Minimal API endpoints and OpenAPI.
 - Integration tests with Testcontainers, Dockerfile and docker compose.
 
 ## Projects
@@ -32,6 +33,7 @@ Next:
 - `SpeedCubeTimerAPI`: the ASP.NET Core host.
 - `SpeedCubeTimerAPI.Contracts`: request and response DTOs and `Optional<T>` for partial updates.
 - `SpeedCubeTimerAPI.Service`: application services that load from the repositories, call the domain and save.
+- `SpeedCubeTimerAPI.Repository`: EntityFramework Core and PostgreSQL implementation for the Repository interfaces.
 - `SpeedCubeTimerAPI.Tests`: xUnit v3 tests.
 
 ## Running the tests
