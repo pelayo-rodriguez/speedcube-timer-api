@@ -1,4 +1,4 @@
 namespace SpeedCubeTimerAPI.Domain.Exceptions;
 
-public class InvalidColorException(string message, string? field = null) :
-    DomainException("INVALID_COLOR", 400, message, field);
+public sealed class InvalidColorException(string message, string? field = null, string? reason = null) :
+    DomainException("INVALID_COLOR", message, field, reason);

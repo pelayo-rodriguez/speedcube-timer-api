@@ -9,11 +9,10 @@ namespace SpeedCubeTimerAPI.Contracts.Optional;
  * If it has a non null value -> IsPresent = true, Value = value (Update the value)
  */
 [JsonConverter(typeof(OptionalJsonConverterFactory))]
-public readonly struct Optional<T> : IOptional
+public readonly struct Optional<T>
 {
     private readonly T _value;
     public bool IsPresent { get; }
-    public static Optional<T> Absent => default;
 
     public Optional(T value)
     {
