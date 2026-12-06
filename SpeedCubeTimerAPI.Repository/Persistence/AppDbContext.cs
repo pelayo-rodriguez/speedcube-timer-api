@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using SpeedCubeTimerAPI.Domain.Entities;
+using SpeedCubeTimerAPI.Domain.Interfaces;
 
 namespace SpeedCubeTimerAPI.Repository.Persistence;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options), IUnitOfWork
 {
     public DbSet<Cube> Cubes => Set<Cube>();
     public DbSet<Session> Sessions => Set<Session>();

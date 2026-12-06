@@ -5,7 +5,7 @@ using SpeedCubeTimerAPI.Service.Mappings;
 
 namespace SpeedCubeTimerAPI.Service.Cubes;
 
-public sealed class CubeService(ICubeRepository cubeRepository, ISessionRepository sessionRepository, TimeProvider clock)
+public sealed class CubeService(ICubeRepository cubeRepository, ISessionRepository sessionRepository, IUnitOfWork unitOfWork, TimeProvider clock)
 {
     /// <summary>
     /// Creates a new cube
@@ -15,8 +15,12 @@ public sealed class CubeService(ICubeRepository cubeRepository, ISessionReposito
         var content = new CubeContent(request.Name, request.CubeType.ToCubeType(), request.CustomType,
             request.IsStickerless, request.IsMini, request.ColorScheme.ToColorScheme(),
             request.BaseColor.ToBaseColor());
-        
-        return await cubeRepository.SaveAsync(Cube.Create(content, clock.GetUtcNow()), ct);
+
+        var cube = Cube.Create(content, clock.GetUtcNow());
+        cubeRepository.Add(cube);
+
+        await unitOfWork.SaveChangesAsync(ct);
+        return cube;
     }
 
     /// <summary>
@@ -28,23 +32,23 @@ public sealed class CubeService(ICubeRepository cubeRepository, ISessionReposito
         
         var typeBefore = cube.CubeType;
         cube.UpdateContent(request.Merge(cube.Content));
-        
-        await cubeRepository.SaveAsync(cube, ct);
 
-        if (cube.CubeType == typeBefore)
-            return cube;
-        
-        // Clean the events if the new Type is not compatible with the event type
-        foreach (var session in await sessionRepository.ListByCubeAsync(cube.Id, ct))
+        if (cube.CubeType != typeBefore)
         {
-            if (session.ClearEventIfIncompatible(cube.CubeType))
-                await sessionRepository.SaveAsync(session, ct);
+            foreach (var session in await sessionRepository.ListByCubeAsync(cube.Id, ct))
+                session.ClearEventIfIncompatible(cube.CubeType);
         }
 
+        await unitOfWork.SaveChangesAsync(ct);
         return cube;
     }
     
     public Task<IReadOnlyList<Cube>> ListAsync(CancellationToken ct) => cubeRepository.ListAsync(ct);
     public Task<Cube> GetAsync(Guid id, CancellationToken ct) => cubeRepository.GetByIdOrThrowAsync(id, ct);
-    public async Task DeleteAsync(Guid id, CancellationToken ct) => await cubeRepository.DeleteAsync(await cubeRepository.GetByIdOrThrowAsync(id, ct), ct);
+
+    public async Task DeleteAsync(Guid id, CancellationToken ct)
+    {
+        cubeRepository.Remove(await cubeRepository.GetByIdOrThrowAsync(id, ct));
+        await unitOfWork.SaveChangesAsync(ct);
+    }
 }
