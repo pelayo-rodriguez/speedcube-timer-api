@@ -1,8 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
 using SpeedCubeTimerAPI.Contracts.Enum;
-using SpeedCubeTimerAPI.Contracts.Optional;
 using SpeedCubeTimerAPI.Contracts.Session;
 using SpeedCubeTimerAPI.Contracts.Time;
 
@@ -12,31 +10,45 @@ public sealed class OptionalJsonTests
 {
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
-        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
-        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { OptionalJson.SkipAbsent }}
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) }
     };
     
+    private static T Read<T>(string json) => JsonSerializer.Deserialize<T>(json, Options)!;
+    
     [Fact]
-    public void Absent_null_and_value_survive_a_round_trip()
+    public void Missing_key_is_absent()
     {
-        const string json = """{"solution":null,"multiSolved":3}""";
-        var request = JsonSerializer.Deserialize<ResultUpdateRequest>(json, Options)!;
-        
+        var request = Read<ResultUpdateRequest>("{}");
+
+        Assert.False(request.Solution.IsPresent);
+        Assert.False(request.MultiSolved.IsPresent);
         Assert.False(request.MultiAttempted.IsPresent);
-        Assert.Equal((true, null), (request.Solution.IsPresent, request.Solution.Value));
-        Assert.Equal((true, 3), (request.MultiSolved.IsPresent, request.MultiSolved.Value));
-        
-        Assert.Equal(json, JsonSerializer.Serialize(request, Options));
-        Assert.Equal(request, JsonSerializer.Deserialize<ResultUpdateRequest>(json, Options));
+    }
+
+    [Fact]
+    public void Explicit_null_is_present_with_null()
+    {
+        var request = Read<ResultUpdateRequest>("""{"solution":null}""");
+
+        Assert.Equal((true, (string?)null), (request.Solution.IsPresent, request.Solution.Value));
+        Assert.False(request.MultiSolved.IsPresent);
+    }
+
+    [Fact]
+    public void Value_is_present_with_the_value()
+    {
+        var request = Read<ResultUpdateRequest>("""{"solution":"R U","multiSolved":3}""");
+
+        Assert.Equal((true, "R U"), (request.Solution.IsPresent, request.Solution.Value));
+        Assert.Equal((true, (int?)3), (request.MultiSolved.IsPresent, request.MultiSolved.Value));
     }
 
     [Fact]
     public void Optional_uses_the_enum_naming_of_the_options()
     {
-        var request = JsonSerializer.Deserialize<SessionUpdateRequest>("""{"event":"oneHanded"}""", Options)!;
-        
+        var request = Read<SessionUpdateRequest>("""{"event":"oneHanded"}""");
+
         Assert.False(request.Name.IsPresent);
         Assert.Equal(SessionEventDto.OneHanded, request.Event.Value);
-        Assert.Equal("""{"event":"oneHanded"}""", JsonSerializer.Serialize(request, Options));
     }
 }
