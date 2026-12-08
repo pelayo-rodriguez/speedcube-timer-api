@@ -2,10 +2,16 @@
 
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+          <PrivateAssets>all</PrivateAssets>
+          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\SpeedCubeTimerAPI.Contracts\SpeedCubeTimerAPI.Contracts.csproj" />
         <ProjectReference Include="..\SpeedCubeTimerAPI.Domain\SpeedCubeTimerAPI.Domain.csproj" />
+        <ProjectReference Include="..\SpeedCubeTimerAPI.Repository\SpeedCubeTimerAPI.Repository.csproj" />
+        <ProjectReference Include="..\SpeedCubeTimerAPI.Service\SpeedCubeTimerAPI.Service.csproj" />
     </ItemGroup>
 </Project>

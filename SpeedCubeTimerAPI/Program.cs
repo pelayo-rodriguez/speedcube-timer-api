@@ -1,7 +1,11 @@
+using SpeedCubeTimerAPI.Endpoints;
 using SpeedCubeTimerAPI.Errors;
+using SpeedCubeTimerAPI.Extensions;
 using SpeedCubeTimerAPI.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSpeedCubeTimerApi(builder.Configuration.GetConnectionString("SpeedCube") ?? throw new InvalidOperationException("Missing connection string ConnectionStrings:SpeedCube"));
 
 builder.Services.ConfigureHttpJsonOptions(options => JsonDefaults.Apply(options.SerializerOptions));
 builder.Services.AddExceptionHandler<ErrorHandler>();
@@ -16,5 +20,8 @@ app.UseStatusCodePages(ErrorHandler.WriteEmptyStatusAsync);
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
+
+var v1 = app.MapGroup(ApiRoutes.Prefix);
+v1.MapCubeEndpoints();
 
 app.Run();
