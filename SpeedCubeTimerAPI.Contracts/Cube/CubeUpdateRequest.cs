@@ -1,4 +1,4 @@
-using SpeedCubeTimerAPI.Contracts.Enum;
+using SpeedCubeTimerAPI.Contracts.Enums;
 using SpeedCubeTimerAPI.Contracts.Optional;
 
 namespace SpeedCubeTimerAPI.Contracts.Cube;

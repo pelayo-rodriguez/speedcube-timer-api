@@ -185,7 +185,7 @@ public sealed class WcaEventTests
     {
         var time = Time.Create(Guid.NewGuid(), Guid.NewGuid(),
             new NewTime(raw, penalty, Penalty.None, PenaltySeconds: seconds), T0);
-        Assert.Equal(effective, time.EffectiveTimeMilliseconds);
+        Assert.Equal(effective, time.EffectiveMilliseconds);
     }
 
     [Fact]

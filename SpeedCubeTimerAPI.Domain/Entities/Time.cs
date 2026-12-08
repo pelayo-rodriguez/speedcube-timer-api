@@ -23,7 +23,7 @@ public sealed class Time : Entity<Guid>
     public bool PenaltyLocked => InspectionPenalty == Penalty.Dnf; // If the DNF was during inspection the user can't change it
 
     // Penalty seconds from multi blind add on top of the penalty, so a +2 still counts here
-    public long? EffectiveTimeMilliseconds => Penalty switch
+    public long? EffectiveMilliseconds => Penalty switch
     {
         Penalty.Dnf => null,
         Penalty.PlusTwo => RawMilliseconds + 2000 + 1000L * (PenaltySeconds ?? 0),

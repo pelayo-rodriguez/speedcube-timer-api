@@ -1,5 +1,5 @@
 using SpeedCubeTimerAPI.Contracts.Cube;
-using SpeedCubeTimerAPI.Contracts.Enum;
+using SpeedCubeTimerAPI.Contracts.Enums;
 using SpeedCubeTimerAPI.Contracts.Session;
 using SpeedCubeTimerAPI.Contracts.Time;
 using SpeedCubeTimerAPI.Domain.Entities;
