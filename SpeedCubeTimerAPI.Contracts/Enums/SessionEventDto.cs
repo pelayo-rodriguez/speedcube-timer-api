@@ -1,4 +1,4 @@
-namespace SpeedCubeTimerAPI.Contracts.Enum;
+namespace SpeedCubeTimerAPI.Contracts.Enums;
 
 public enum SessionEventDto
 {

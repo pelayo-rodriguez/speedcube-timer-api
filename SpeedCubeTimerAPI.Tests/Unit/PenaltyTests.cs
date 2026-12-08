@@ -32,12 +32,12 @@ public sealed class PenaltyTests
     public void Inspection_plusTwo_can_be_removed()
     {
         var time = NewTime(penalty: Penalty.PlusTwo, inspection: Penalty.PlusTwo);
-        Assert.Equal(14345, time.EffectiveTimeMilliseconds);
+        Assert.Equal(14345, time.EffectiveMilliseconds);
         
         time.ChangePenalty(Penalty.None);
         
         Assert.Equal(Penalty.None, time.Penalty);
-        Assert.Equal(12345, time.EffectiveTimeMilliseconds);
+        Assert.Equal(12345, time.EffectiveMilliseconds);
     }
 
     [Theory]
@@ -49,7 +49,7 @@ public sealed class PenaltyTests
         
         Assert.Throws<PenaltyLockedException>(() => time.ChangePenalty(penalty));
         Assert.Equal(Penalty.Dnf, time.Penalty);
-        Assert.Null(time.EffectiveTimeMilliseconds);
+        Assert.Null(time.EffectiveMilliseconds);
     }
 
     [Fact]
