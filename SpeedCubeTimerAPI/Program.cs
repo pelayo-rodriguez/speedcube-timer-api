@@ -13,6 +13,7 @@ builder.Services.AddSpeedCubeTimerApi(builder.Configuration.GetConnectionString(
 builder.Services.ConfigureHttpJsonOptions(options => JsonDefaults.Apply(options.SerializerOptions));
 builder.Services.AddExceptionHandler<ErrorHandler>();
 builder.Services.AddOpenApi(options => options.AddSchemaTransformer<OptionalSchemaTransformer>());
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
 var app = builder.Build();
 
@@ -34,9 +35,11 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.MapHealthChecks(ApiRoutes.Health).ShortCircuit();
 var v1 = app.MapGroup(ApiRoutes.Prefix);
+
 v1.MapCubeEndpoints();
-v1.MapTimeEndpoints();
 v1.MapSessionEndpoints();
+v1.MapTimeEndpoints();
 
 app.Run();
