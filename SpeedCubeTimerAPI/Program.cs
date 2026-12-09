@@ -32,5 +32,7 @@ if (app.Environment.IsDevelopment())
 
 var v1 = app.MapGroup(ApiRoutes.Prefix);
 v1.MapCubeEndpoints();
+v1.MapTimeEndpoints();
+v1.MapSessionEndpoints();
 
 app.Run();

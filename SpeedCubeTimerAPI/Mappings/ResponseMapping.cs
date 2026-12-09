@@ -1,5 +1,7 @@
 using SpeedCubeTimerAPI.Contracts.Cube;
 using SpeedCubeTimerAPI.Contracts.Enums;
+using SpeedCubeTimerAPI.Contracts.Session;
+using SpeedCubeTimerAPI.Contracts.Time;
 using SpeedCubeTimerAPI.Domain.Entities;
 using SpeedCubeTimerAPI.Domain.Enums;
 
@@ -27,6 +29,30 @@ public static class ResponseMapping
         };
     }
 
+    extension(Penalty penalty)
+    {
+        public PenaltyDto ToDto() => penalty switch
+        {
+            Penalty.None => PenaltyDto.None,
+            Penalty.Dnf => PenaltyDto.Dnf,
+            Penalty.PlusTwo => PenaltyDto.PlusTwo,
+            _ => throw new ArgumentOutOfRangeException(nameof(penalty))
+        };
+    }
+    
+    extension(SessionEvent? sessionEvent)
+    {
+        public SessionEventDto? ToDto() => sessionEvent switch
+        {
+            null => null,
+            SessionEvent.OneHanded => SessionEventDto.OneHanded,
+            SessionEvent.Blindfolded => SessionEventDto.Blindfolded,
+            SessionEvent.FewestMoves => SessionEventDto.FewestMoves,
+            SessionEvent.MultiBlind => SessionEventDto.MultiBlind,
+            _ => throw new ArgumentOutOfRangeException(nameof(sessionEvent))
+        };
+    }
+
     extension(Cube cube)
     {
         public CubeResponse ToResponse() => new(
@@ -39,5 +65,35 @@ public static class ResponseMapping
             cube.ColorScheme?.Faces,
             cube.BaseColor?.Color,
             cube.CreatedAt);
+    }
+
+    extension(Session session)
+    {
+        public SessionResponse ToResponse() => new(
+            session.Id,
+            session.CubeId,
+            session.Name,
+            session.Event.ToDto(),
+            session.CreatedAt);
+    }
+
+    extension(Time time)
+    {
+        public TimeResponse ToResponse() => new(
+            time.Id,
+            time.CubeId,
+            time.SessionId,
+            time.RawMilliseconds,
+            time.Penalty.ToDto(),
+            time.InspectionPenalty.ToDto(),
+            time.PenaltyLocked,
+            time.PenaltySeconds,
+            time.EffectiveMilliseconds,
+            time.Scramble?.Movements,
+            time.Comment,
+            time.Solution,
+            time.MultiSolved,
+            time.MultiAttempted,
+            time.CreatedAt);
     }
 }
