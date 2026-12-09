@@ -4,6 +4,7 @@ using SpeedCubeTimerAPI.Errors;
 using SpeedCubeTimerAPI.Extensions;
 using SpeedCubeTimerAPI.Infrastructure;
 using SpeedCubeTimerAPI.Repository.Persistence;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,7 +12,7 @@ builder.Services.AddSpeedCubeTimerApi(builder.Configuration.GetConnectionString(
 
 builder.Services.ConfigureHttpJsonOptions(options => JsonDefaults.Apply(options.SerializerOptions));
 builder.Services.AddExceptionHandler<ErrorHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddSchemaTransformer<OptionalSchemaTransformer>());
 
 var app = builder.Build();
 
@@ -28,7 +29,10 @@ app.UseExceptionHandler(_ => { });
 app.UseStatusCodePages(ErrorHandler.WriteEmptyStatusAsync);
 
 if (app.Environment.IsDevelopment())
+{
     app.MapOpenApi();
+    app.MapScalarApiReference();
+}
 
 var v1 = app.MapGroup(ApiRoutes.Prefix);
 v1.MapCubeEndpoints();
