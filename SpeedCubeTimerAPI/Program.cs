@@ -8,6 +8,7 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddSpeedCubeTimerApi(builder.Configuration.GetConnectionString("SpeedCube") ?? throw new InvalidOperationException("Missing connection string ConnectionStrings:SpeedCube"));
 
 builder.Services.ConfigureHttpJsonOptions(options => JsonDefaults.Apply(options.SerializerOptions));

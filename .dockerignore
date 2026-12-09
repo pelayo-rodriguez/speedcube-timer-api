@@ -1,0 +1,8 @@
+**/bin
+**/obj
+.git
+.github
+.idea
+.env
+SpeedCubeTimerAPI.Tests
+docker-compose.yml
