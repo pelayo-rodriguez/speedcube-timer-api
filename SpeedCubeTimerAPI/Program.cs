@@ -1,7 +1,9 @@
+using Microsoft.EntityFrameworkCore;
 using SpeedCubeTimerAPI.Endpoints;
 using SpeedCubeTimerAPI.Errors;
 using SpeedCubeTimerAPI.Extensions;
 using SpeedCubeTimerAPI.Infrastructure;
+using SpeedCubeTimerAPI.Repository.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +14,13 @@ builder.Services.AddExceptionHandler<ErrorHandler>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// In development the DB is migrated on startup
+if (app.Environment.IsDevelopment())
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+}
 
 // The middleware refuses to start without a path or a fallback
 app.UseExceptionHandler(_ => { });
