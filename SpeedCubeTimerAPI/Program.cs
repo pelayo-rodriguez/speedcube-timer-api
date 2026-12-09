@@ -36,8 +36,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthChecks(ApiRoutes.Health).ShortCircuit();
-var v1 = app.MapGroup(ApiRoutes.Prefix);
 
+var v1 = app.MapGroup(ApiRoutes.Prefix);
 v1.MapCubeEndpoints();
 v1.MapSessionEndpoints();
 v1.MapTimeEndpoints();
