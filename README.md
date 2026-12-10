@@ -7,7 +7,7 @@ A reduced version of the backend behind SpeedCube Timer, my speedcubing timer ap
 The real API syncs cubes, sessions and solve times between devices. This one keeps the domain and the
 architecture, and leaves out sync, purchases and authentication, so it is a single user demo.
 
-Built with .NET 10, following a hexagonal architecture with DDD.
+Built with .NET 11, following a hexagonal architecture with DDD.
 
 ## Status
 
@@ -24,10 +24,6 @@ Done:
 - Health check endpoint to check the database status.
 - Unit tests and integration tests against a real PostgreSQL with Testcontainers.
 - Dockerfile and docker compose.
-
-Next:
-
-- Upgrade to .NET 11.
 
 ## Projects
 
@@ -69,7 +65,7 @@ an unknown enum value or a number instead of its name are `400 BAD_REQUEST`, and
 
 ## Running the tests
 
-Requires the .NET 10 SDK and Docker: the integration tests start PostgreSQL with Testcontainers.
+Requires the .NET 11 SDK and Docker: the integration tests start PostgreSQL with Testcontainers.
 
 ```sh
 dotnet test

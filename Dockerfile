@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY speedcube-timer-api.slnx global.json Directory.Build.props Directory.Packages.props ./
@@ -13,7 +13,7 @@ RUN dotnet restore SpeedCubeTimerAPI/SpeedCubeTimerAPI.csproj
 COPY . .
 RUN dotnet publish SpeedCubeTimerAPI/SpeedCubeTimerAPI.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build /app/publish .
 USER $APP_UID
