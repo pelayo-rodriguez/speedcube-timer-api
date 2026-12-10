@@ -15,7 +15,7 @@ public sealed class HttpTests(PostgresFixture pg) : IClassFixture<PostgresFixtur
     public void Dispose() => _factory.Dispose();
     
     private static async Task<JsonElement> JsonOf(HttpResponseMessage response) 
-        => JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct)).RootElement;
+        => JsonElement.Parse(await response.Content.ReadAsStringAsync(Ct));
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
     
