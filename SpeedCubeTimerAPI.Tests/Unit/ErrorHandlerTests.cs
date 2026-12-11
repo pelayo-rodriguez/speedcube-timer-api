@@ -36,7 +36,7 @@ public sealed class ErrorHandlerTests
         var (status, body) = await RunAsync(ex);
 
         Assert.Equal(expected, status);
-        Assert.Equal(expected, JsonDocument.Parse(body).RootElement.GetProperty("statusCode").GetInt32());
+        Assert.Equal(expected, JsonElement.Parse(body).GetProperty("statusCode").GetInt32());
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public sealed class ErrorHandlerTests
             ErrorFields.Solution, ErrorReasons.Solution));
 
         Assert.Equal(StatusCodes.Status400BadRequest, status);
-        var detail = JsonDocument.Parse(body).RootElement.GetProperty("details")[0];
+        var detail = JsonElement.Parse(body).GetProperty("details")[0];
         Assert.Equal(("INVALID_TIME", "solution", "solution"),
             (detail.GetProperty("code").GetString(), detail.GetProperty("field").GetString(), detail.GetProperty("reason").GetString()));
     }
@@ -56,12 +56,12 @@ public sealed class ErrorHandlerTests
     {
         var (status, body) = await RunAsync(new TimeNotFoundException());
         Assert.Equal(StatusCodes.Status404NotFound, status);
-        Assert.False(JsonDocument.Parse(body).RootElement.TryGetProperty("details", out _));
+        Assert.False(JsonElement.Parse(body).TryGetProperty("details", out _));
 
         (status, body) = await RunAsync(new BadHttpRequestException("Failed to read parameter from the request body as JSON."));
         Assert.Equal(StatusCodes.Status400BadRequest, status);
-        Assert.Equal("BAD_REQUEST", JsonDocument.Parse(body).RootElement.GetProperty("code").GetString());
-        Assert.False(JsonDocument.Parse(body).RootElement.TryGetProperty("details", out _));
+        Assert.Equal("BAD_REQUEST", JsonElement.Parse(body).GetProperty("code").GetString());
+        Assert.False(JsonElement.Parse(body).TryGetProperty("details", out _));
     }
 
     [Theory]
@@ -72,7 +72,7 @@ public sealed class ErrorHandlerTests
         var (status, body) = await RunAsync(new BadHttpRequestException("Bad request", expected));
 
         Assert.Equal(expected, status);
-        Assert.Equal(code, JsonDocument.Parse(body).RootElement.GetProperty("code").GetString());
+        Assert.Equal(code, JsonElement.Parse(body).GetProperty("code").GetString());
     }
 
     [Fact]
@@ -82,6 +82,6 @@ public sealed class ErrorHandlerTests
 
         Assert.Equal(StatusCodes.Status500InternalServerError, status);
         Assert.DoesNotContain("secret", body);
-        Assert.False(JsonDocument.Parse(body).RootElement.TryGetProperty("details", out _));
+        Assert.False(JsonElement.Parse(body).TryGetProperty("details", out _));
     }
 }

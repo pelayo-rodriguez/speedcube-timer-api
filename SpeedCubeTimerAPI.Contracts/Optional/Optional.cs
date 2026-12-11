@@ -8,7 +8,7 @@ namespace SpeedCubeTimerAPI.Contracts.Optional;
  * If it is null on the JSON -> IsPresent = true, Value = null (Used for deletion)
  * If it has a non null value -> IsPresent = true, Value = value (Update the value)
  */
-[JsonConverter(typeof(OptionalJsonConverterFactory))]
+[JsonConverter(typeof(OptionalJsonConverter<>))]
 public readonly struct Optional<T>
 {
     private readonly T _value;
