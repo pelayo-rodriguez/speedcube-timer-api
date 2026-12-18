@@ -2,6 +2,7 @@ using SpeedCubeTimerAPI.Domain.Entities;
 using SpeedCubeTimerAPI.Domain.Enums;
 using SpeedCubeTimerAPI.Domain.Exceptions;
 using SpeedCubeTimerAPI.Domain.ValueObjects;
+using Xunit.Sdk;
 
 namespace SpeedCubeTimerAPI.Tests.Unit;
 
@@ -196,6 +197,43 @@ public sealed class ValidationTests
 
         var ex = Assert.Throws<InvalidTimeException>(() => NewTime(scramble: new string('R', Scramble.MaxLength + 1)));
         Assert.Equal("scrambleMovements", ex.Field);
+    }
+    #endregion
+    
+    #region User
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("     ")]
+    [InlineData("Name\u0000")]
+    public void Missing_or_empty_or_nul_user_name_is_INVALID_USER(string name)
+    {
+        var ex = Assert.Throws<InvalidUserException>(() => User.Create("_", name, T0));
+        Assert.Equal(("INVALID_USER", "name"), (ex.ErrorCode, ex.Field));
+    }
+
+    [Fact]
+    public void User_name_length_tests()
+    {
+        Assert.Equal(50, User.Create("_", new string('a', 50), T0).Name.Length);
+        Assert.Throws<InvalidUserException>(() => User.Create("_", new string('a', 51), T0));
+    }
+    
+    [Theory]
+    [InlineData("")]
+    [InlineData("     ")]
+    [InlineData("Subject\u0000")]
+    public void Missing_or_empty_or_nul_user_subject_is_INVALID_USER(string subject)
+    {
+        var ex = Assert.Throws<InvalidUserException>(() => User.Create(subject, "NAME", T0));
+        Assert.Equal(("INVALID_USER", "subject"), (ex.ErrorCode, ex.Field));
+    }
+
+    [Fact]
+    public void User_subject_length_tests()
+    {
+        Assert.Equal(255, User.Create(new string('a', 255), "_", T0).Subject.Length);
+        Assert.Throws<InvalidUserException>(() => User.Create(new string('a', 256), "_", T0));
     }
     #endregion
 }

@@ -16,6 +16,8 @@ public static class ErrorFields
     public const string ScrambleMovements = "scrambleMovements";
     public const string Comment = "comment";
     public const string SessionId = "sessionId";
+    public const string User = "user";
+    public const string Subject = "subject";
     
     // WCA Events
     public const string Event = "event";

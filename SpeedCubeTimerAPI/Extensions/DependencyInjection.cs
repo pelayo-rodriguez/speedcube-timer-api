@@ -23,6 +23,7 @@ public static class DependencyInjection
             services.AddScoped<ICubeRepository, EfCubeRepository>();
             services.AddScoped<ISessionRepository, EfSessionRepository>();
             services.AddScoped<ITimeRepository, EfTimeRepository>();
+            services.AddScoped<IUserRepository, EfUserRepository>();
 
             services.AddScoped<CubeService>();
             services.AddScoped<SessionService>();
