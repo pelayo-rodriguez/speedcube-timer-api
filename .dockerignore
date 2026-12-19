@@ -6,3 +6,4 @@
 .env
 SpeedCubeTimerAPI.Tests
 docker-compose.yml
+keycloak
