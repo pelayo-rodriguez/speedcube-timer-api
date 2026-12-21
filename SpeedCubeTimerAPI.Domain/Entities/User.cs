@@ -11,7 +11,7 @@ public sealed class User : Entity<Guid>
     public string Subject { get; private set; }
     public string Name { get; private set; }
 
-    public static User Create(string subject, string name, DateTimeOffset createdAt)
+    public static User Create(string subject, string? name, DateTimeOffset createdAt)
         => new(Guid.CreateVersion7(createdAt), ValidateSubject(subject), ValidateName(name), createdAt);
     
     // EF constructor

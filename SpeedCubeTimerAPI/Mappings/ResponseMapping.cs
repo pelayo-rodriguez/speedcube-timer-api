@@ -2,6 +2,7 @@ using SpeedCubeTimerAPI.Contracts.Cube;
 using SpeedCubeTimerAPI.Contracts.Enums;
 using SpeedCubeTimerAPI.Contracts.Session;
 using SpeedCubeTimerAPI.Contracts.Time;
+using SpeedCubeTimerAPI.Contracts.User;
 using SpeedCubeTimerAPI.Domain.Entities;
 using SpeedCubeTimerAPI.Domain.Enums;
 
@@ -95,5 +96,13 @@ public static class ResponseMapping
             time.MultiSolved,
             time.MultiAttempted,
             time.CreatedAt);
+    }
+
+    extension(User user)
+    {
+        public UserResponse ToResponse() => new(
+            user.Id,
+            user.Name,
+            user.CreatedAt);
     }
 }

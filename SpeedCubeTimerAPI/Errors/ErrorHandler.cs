@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SpeedCubeTimerAPI.Contracts;
 using SpeedCubeTimerAPI.Domain.Exceptions;
 using SpeedCubeTimerAPI.Infrastructure;
@@ -13,10 +15,13 @@ public sealed class ErrorHandler(ILogger<ErrorHandler> logger) : IExceptionHandl
         var status = exception switch
         {
            CubeNotFoundException or SessionNotFoundException or TimeNotFoundException => StatusCodes.Status404NotFound,
-           PenaltyLockedException => StatusCodes.Status409Conflict,
+           PenaltyLockedException or ProfileExistsException => StatusCodes.Status409Conflict,
+           ProfileRequiredException => StatusCodes.Status403Forbidden,
            DomainException => StatusCodes.Status400BadRequest,
            // Unreadable body, wrong content type or body too large only shown in Development, elsewhere the answers come without a body and WriteEmptyStatusAsync writes it
            BadHttpRequestException bad => bad.StatusCode,
+           // If two request try to create the same thing at once, the unique index lets only one through
+           DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } => StatusCodes.Status409Conflict,
            _ => StatusCodes.Status500InternalServerError
         };
 
@@ -53,6 +58,7 @@ public sealed class ErrorHandler(ILogger<ErrorHandler> logger) : IExceptionHandl
         StatusCodes.Status403Forbidden => "FORBIDDEN",
         StatusCodes.Status404NotFound => "NOT_FOUND",
         StatusCodes.Status405MethodNotAllowed => "METHOD_NOT_ALLOWED",
+        StatusCodes.Status409Conflict => "CONFLICT",
         StatusCodes.Status413PayloadTooLarge => "PAYLOAD_TOO_LARGE",
         StatusCodes.Status415UnsupportedMediaType => "UNSUPPORTED_MEDIA_TYPE",
         >= StatusCodes.Status500InternalServerError => "INTERNAL_ERROR",

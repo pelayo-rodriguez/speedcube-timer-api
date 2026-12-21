@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using SpeedCubeTimerAPI.Domain.Interfaces;
+using SpeedCubeTimerAPI.Infrastructure;
 using SpeedCubeTimerAPI.Repository.Persistence;
 using SpeedCubeTimerAPI.Repository.Repositories;
 using SpeedCubeTimerAPI.Service.Cubes;
 using SpeedCubeTimerAPI.Service.Sessions;
 using SpeedCubeTimerAPI.Service.Times;
+using SpeedCubeTimerAPI.Service.Users;
 
 namespace SpeedCubeTimerAPI.Extensions;
 
@@ -25,6 +27,10 @@ public static class DependencyInjection
             services.AddScoped<ITimeRepository, EfTimeRepository>();
             services.AddScoped<IUserRepository, EfUserRepository>();
 
+            services.AddHttpContextAccessor();
+            services.AddScoped<ICurrentUser, HttpCurrentUser>();
+
+            services.AddScoped<UserService>();
             services.AddScoped<CubeService>();
             services.AddScoped<SessionService>();
             services.AddScoped<TimeService>();

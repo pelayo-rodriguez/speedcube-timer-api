@@ -48,6 +48,7 @@ app.MapHealthChecks(ApiRoutes.Health).ShortCircuit();
 
 var v1 = app.MapGroup(ApiRoutes.Prefix);
 v1.RequireAuthorization(policy => policy.RequireClaim("sub"));
+v1.MapUserEndpoints();
 v1.MapCubeEndpoints();
 v1.MapSessionEndpoints();
 v1.MapTimeEndpoints();

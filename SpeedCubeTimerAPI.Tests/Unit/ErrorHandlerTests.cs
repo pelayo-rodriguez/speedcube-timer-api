@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using Npgsql;
 using SpeedCubeTimerAPI.Domain.Exceptions;
 using SpeedCubeTimerAPI.Errors;
 
@@ -25,6 +27,8 @@ public sealed class ErrorHandlerTests
         { new SessionNotFoundException(), StatusCodes.Status404NotFound },
         { new TimeNotFoundException(), StatusCodes.Status404NotFound },
         { new PenaltyLockedException(), StatusCodes.Status409Conflict },
+        { new ProfileRequiredException(), StatusCodes.Status403Forbidden },
+        { new ProfileExistsException(), StatusCodes.Status409Conflict },
         { new InvalidCubeException("name is required", ErrorFields.Name), StatusCodes.Status400BadRequest },
         { new InvalidColorException("Base color red is not valid", ErrorFields.BaseColor), StatusCodes.Status400BadRequest }
     };
@@ -73,6 +77,16 @@ public sealed class ErrorHandlerTests
 
         Assert.Equal(expected, status);
         Assert.Equal(code, JsonElement.Parse(body).GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Unique_index_violation_is_CONFLICT()
+    {
+        var (status, body) = await RunAsync(new DbUpdateException("Save failed",
+            new PostgresException("duplicate key", "ERROR", "ERROR", PostgresErrorCodes.UniqueViolation)));
+
+        Assert.Equal(StatusCodes.Status409Conflict, status);
+        Assert.Equal("CONFLICT", JsonElement.Parse(body).GetProperty("code").GetString());
     }
 
     [Fact]
