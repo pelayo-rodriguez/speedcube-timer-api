@@ -10,10 +10,15 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
 builder.Services.AddSpeedCubeTimerApi(builder.Configuration.GetConnectionString("SpeedCube") ?? throw new InvalidOperationException("Missing connection string ConnectionStrings:SpeedCube"));
+builder.Services.AddJwtAuthentication(builder.Configuration.GetSection("Auth"), !builder.Environment.IsDevelopment());
 
 builder.Services.ConfigureHttpJsonOptions(options => JsonDefaults.Apply(options.SerializerOptions));
 builder.Services.AddExceptionHandler<ErrorHandler>();
-builder.Services.AddOpenApi(options => options.AddSchemaTransformer<OptionalSchemaTransformer>());
+builder.Services.AddOpenApi(options =>
+{
+    options.AddSchemaTransformer<OptionalSchemaTransformer>();
+    options.AddDocumentTransformer<BearerSecurityTransformer>();
+});
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
 var app = builder.Build();
@@ -30,6 +35,9 @@ app.UseExceptionHandler(_ => { });
 // Errors without a body in the {code, message, statusCode} format
 app.UseStatusCodePages(ErrorHandler.WriteEmptyStatusAsync);
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -39,6 +47,7 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks(ApiRoutes.Health).ShortCircuit();
 
 var v1 = app.MapGroup(ApiRoutes.Prefix);
+v1.RequireAuthorization(policy => policy.RequireClaim("sub"));
 v1.MapCubeEndpoints();
 v1.MapSessionEndpoints();
 v1.MapTimeEndpoints();

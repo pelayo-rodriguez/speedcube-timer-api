@@ -1,36 +1,20 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using SpeedCubeTimerAPI.Tests.Support;
+using static SpeedCubeTimerAPI.Tests.Support.HttpAssert;
 
 namespace SpeedCubeTimerAPI.Tests.Integration;
 
 public sealed class HttpTests(PostgresFixture pg) : IClassFixture<PostgresFixture>, IDisposable
 {
     private readonly WebApplicationFactory<Program> _factory = TestApi.Factory(pg.ConnectionString);
-    private HttpClient Client() => _factory.CreateClient();
+    private HttpClient Client() => _factory.CreateClientFor("cuber");
     
     public void Dispose() => _factory.Dispose();
-    
-    private static async Task<JsonElement> JsonOf(HttpResponseMessage response) 
-        => JsonElement.Parse(await response.Content.ReadAsStringAsync(Ct));
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
-    
-    private static async Task<JsonElement> AssertErrorAsync(HttpResponseMessage response, HttpStatusCode status, string code)
-    {
-        Assert.Equal(status, response.StatusCode);
-        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
-
-        var body = await JsonOf(response);
-        // Details only when the failing field is known
-        Assert.Equal(["code", "message", "statusCode"], body.EnumerateObject().Select(p => p.Name).Where(n => n != "details"));
-        Assert.Equal(code, body.GetProperty("code").GetString());
-        Assert.Equal((int)status, body.GetProperty("statusCode").GetInt32());
-        return body;
-    }
 
     private static async Task AssertFieldAsync(HttpResponseMessage response, string code, string field, string? reason = null)
     {

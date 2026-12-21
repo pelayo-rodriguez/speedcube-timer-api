@@ -49,6 +49,8 @@ public sealed class ErrorHandler(ILogger<ErrorHandler> logger) : IExceptionHandl
     private static string CodeForStatus(int status) => status switch
     {
         StatusCodes.Status400BadRequest => "BAD_REQUEST",
+        StatusCodes.Status401Unauthorized => "UNAUTHORIZED",
+        StatusCodes.Status403Forbidden => "FORBIDDEN",
         StatusCodes.Status404NotFound => "NOT_FOUND",
         StatusCodes.Status405MethodNotAllowed => "METHOD_NOT_ALLOWED",
         StatusCodes.Status413PayloadTooLarge => "PAYLOAD_TOO_LARGE",

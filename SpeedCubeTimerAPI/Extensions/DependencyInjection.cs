@@ -31,5 +31,24 @@ public static class DependencyInjection
             
             return services;
         }
+
+        public IServiceCollection AddJwtAuthentication(IConfiguration auth, bool requireHttps)
+        {
+            var authority = auth["Authority"] ?? throw new InvalidOperationException("Missing Auth:Authority");
+            var audience = auth["Audience"] ?? throw new InvalidOperationException("Missing Auth:Audience");
+
+            services.AddAuthentication().AddJwtBearer(options =>
+            {
+                options.Authority = authority;
+                options.Audience = audience;
+                options.TokenValidationParameters.ValidIssuer = authority;
+                options.MetadataAddress = auth["MetadataAddress"]!;
+                options.RequireHttpsMetadata = requireHttps;
+                options.MapInboundClaims = false;
+            });
+            services.AddAuthorization();
+            
+            return services;
+        }
     }
 }

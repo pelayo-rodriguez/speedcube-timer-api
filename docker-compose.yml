@@ -18,10 +18,13 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      keycloak:
+        condition: service_started
     # Development: migrates on startup and serves OpenAPI and Scalar
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__SpeedCube: Host=postgres;Port=5432;Database=speedcube;Username=speedcube;Password=${POSTGRES_PASSWORD}
+      Auth__MetadataAddress: http://keycloak:8080/realms/speedcube/.well-known/openid-configuration
     # Only from this machine: without 127.0.0.1, Docker opens it on every interface
     ports:
       - "127.0.0.1:8080:8080"
